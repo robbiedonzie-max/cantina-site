@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cantina — Formato del backup</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; color: #222; }
+  h1 { font-size: 28px; } h2 { font-size: 20px; margin-top: 36px; }
+  .tab { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid rgba(128,128,128,.35); }
+  code { background: rgba(128,128,128,.15); padding: 1px 5px; border-radius: 4px; }
+  pre { background: rgba(128,128,128,.12); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  a { color: #bc5a2e; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } a { color: #e58a63; } }
+</style>
+</head>
+<body>
+<h1>Formato del backup di Cantina</h1>
+<p>Versione del formato: <strong>2</strong> (app 1.0.2). Il backup si crea da
+Impostazioni → Backup e ripristino.</p>
+
+<h2>Regole generali</h2>
+<ul>
+  <li>È un file JSON in UTF-8.</li>
+  <li>I campi segnati come facoltativi, se non hanno un valore, <strong>non compaiono</strong> nel file. I testi vuoti compaiono come <code>""</code>.</li>
+  <li>Le date sono in formato ISO 8601, in UTC e al secondo: <code>2026-07-15T18:30:05Z</code>.</li>
+  <li>Le foto sono immagini codificate in Base64.</li>
+  <li>L'ordine degli elementi negli elenchi non è garantito.</li>
+  <li>I valori come <code>Rosso</code> o <code>Nessuna</code> sono sempre in italiano, anche con l'app in inglese.</li>
+  <li><code>versione</code> aumenta quando cambiano i campi. Conviene ignorare i campi che non si conoscono.</li>
+</ul>
+
+<h2>Livello principale</h2>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+<tr><td><code>versione</code></td><td>intero</td><td>Versione del formato</td></tr>
+<tr><td><code>esportato</code></td><td>data</td><td>Quando è stato creato il file</td></tr>
+<tr><td><code>cantinette</code></td><td>elenco</td><td>Cantinette</td></tr>
+<tr><td><code>bottiglie</code></td><td>elenco</td><td>Schede delle bottiglie</td></tr>
+<tr><td><code>diario</code></td><td>elenco</td><td>Voci del diario</td></tr>
+</table></div>
+
+<h2>Bottiglie</h2>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+<tr><td><code>id</code></td><td>testo (UUID)</td><td>Identificativo della scheda, dalla versione 2. Non cambia modificando la scheda o cancellandone altre (vedi sotto)</td></tr>
+<tr><td><code>nome</code></td><td>testo</td><td>Nome del vino</td></tr>
+<tr><td><code>denominazione</code></td><td>testo</td><td>Es. <code>Barolo</code></td></tr>
+<tr><td><code>colore</code></td><td>testo</td><td>Uno tra <code>Non specificato</code>, <code>Rosso</code>, <code>Bianco</code>, <code>Rosato</code>, <code>Macerato</code>, <code>Spumante</code>, <code>Rifermentato</code>, <code>Dolce / Passito</code>, <code>Liquoroso</code></td></tr>
+<tr><td><code>classificazione</code></td><td>testo</td><td>Uno tra <code>DOCG</code>, <code>DOC</code>, <code>IGT</code>, <code>Nessuna</code></td></tr>
+<tr><td><code>annata</code></td><td>intero, facoltativo</td><td>Anno di vendemmia</td></tr>
+<tr><td><code>volumeML</code></td><td>intero</td><td>Volume in millilitri</td></tr>
+<tr><td><code>gradazione</code></td><td>numero</td><td>Gradi alcolici</td></tr>
+<tr><td><code>quantita</code></td><td>intero</td><td>Bottiglie identiche rappresentate dalla scheda</td></tr>
+<tr><td><code>regione</code>, <code>vigna</code>, <code>produttore</code>, <code>note</code></td><td>testo</td><td>Testo libero</td></tr>
+<tr><td><code>daBereManuale</code></td><td>vero/falso, facoltativo</td><td>Scelta dell'utente su «da bere». Se manca, decide l'app</td></tr>
+<tr><td><code>cantinettaIndex</code></td><td>intero, facoltativo</td><td>Posizione in <code>cantinette</code> <strong>di questo stesso file</strong>, partendo da 0. Può cambiare da un backup all'altro</td></tr>
+<tr><td><code>scaffale</code></td><td>intero, facoltativo</td><td>Numero dello scaffale, partendo da 1</td></tr>
+<tr><td><code>schedaSommelier</code></td><td>testo, facoltativo</td><td>Testo della scheda, in Markdown</td></tr>
+<tr><td><code>vitigni</code></td><td>elenco di testi, facoltativo</td><td>Dalla versione 2. Vitigni tipici della denominazione, non letti dall'etichetta. Solo per le denominazioni che l'app conosce</td></tr>
+<tr><td><code>abbinamenti</code></td><td>elenco di testi, facoltativo</td><td>Dalla versione 2. Piatti classici della zona. Solo per alcune zone di vini rossi; quelli scritti dall'AI restano in <code>schedaSommelier</code></td></tr>
+<tr><td><code>fotoFronte</code>, <code>fotoRetro</code>, <code>fotoBottiglia</code></td><td>Base64, facoltativo</td><td>Foto</td></tr>
+<tr><td><code>dataInserimento</code></td><td>data</td><td>Quando è stata creata la scheda</td></tr>
+</table></div>
+
+<h2>Come si comporta l'<code>id</code></h2>
+<ul>
+  <li>Si conserva quando si ripristina un backup in una cantina vuota.</li>
+  <li>Se si importa un backup in una cantina che contiene già quelle bottiglie, si creano delle copie: le copie ricevono un <code>id</code> nuovo.</li>
+  <li>Le schede create prima della 1.0.2 ricevono l'<code>id</code> alla prima esportazione con la nuova versione.</li>
+</ul>
+
+<h2>Cantinette</h2>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+<tr><td><code>nome</code></td><td>testo</td><td>Nome</td></tr>
+<tr><td><code>numeroScaffali</code></td><td>intero</td><td>Numero di scaffali</td></tr>
+<tr><td><code>dataCreazione</code></td><td>data</td><td>Quando è stata creata</td></tr>
+<tr><td><code>zone</code></td><td>elenco</td><td>Zone di temperatura: <code>nome</code> (testo), <code>temperatura</code> (°C, intero facoltativo), <code>scaffaleDa</code> e <code>scaffaleA</code> (interi, estremi inclusi)</td></tr>
+</table></div>
+
+<h2>Diario</h2>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr>
+<tr><td><code>nome</code>, <code>luogo</code>, <code>note</code></td><td>testo</td><td>Testo libero</td></tr>
+<tr><td><code>data</code></td><td>data</td><td>Data della degustazione</td></tr>
+<tr><td><code>foto</code></td><td>elenco di Base64</td><td>Foto, anche vuoto</td></tr>
+<tr><td><code>dataCreazione</code></td><td>data</td><td>Quando è stata creata la voce</td></tr>
+</table></div>
+
+<h2>Esempio</h2>
+<pre><code>{
+  "versione": 2,
+  "esportato": "2026-12-24T10:00:00Z",
+  "cantinette": [
+    {
+      "nome": "Cantina di casa",
+      "numeroScaffali": 6,
+      "dataCreazione": "2026-07-10T09:00:00Z",
+      "zone": [{ "nome": "Rossi", "temperatura": 16, "scaffaleDa": 1, "scaffaleA": 3 }]
+    }
+  ],
+  "bottiglie": [
+    {
+      "id": "3F2504E0-4F89-41D3-9A0C-0305E82C3301",
+      "nome": "Amarone",
+      "denominazione": "Amarone della Valpolicella",
+      "colore": "Rosso",
+      "classificazione": "DOCG",
+      "annata": 2017,
+      "volumeML": 750,
+      "gradazione": 16,
+      "quantita": 2,
+      "regione": "Veneto",
+      "vigna": "",
+      "produttore": "",
+      "note": "",
+      "cantinettaIndex": 0,
+      "scaffale": 2,
+      "vitigni": ["Corvina", "Corvinone", "Rondinella"],
+      "abbinamenti": ["Risotto all'Amarone", "Brasato di manzo", "Pastissada de caval", "Monte Veronese stagionato"],
+      "dataInserimento": "2026-07-15T18:30:05Z"
+    }
+  ],
+  "diario": []
+}</code></pre>
+
+<h2>Versioni</h2>
+<ul>
+  <li><strong>2</strong> (app 1.0.2): nelle bottiglie si aggiungono <code>id</code>, <code>vitigni</code> e <code>abbinamenti</code>. Nessun campo tolto o rinominato.</li>
+  <li><strong>1</strong> (app 1.0): prima versione.</li>
+</ul>
+
+<p><a href="./">Supporto</a></p>
+</body>
+</html>
